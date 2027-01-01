@@ -1,6 +1,10 @@
 @php
     use CraftCms\Cms\Asset\Elements\Asset;
-    use CraftCms\Cms\Entry\Elements\Entry;use function CraftCms\Cms\template;
+    use CraftCms\Cms\Entry\Elements\Entry;
+    use wsydney76\usages\Services\UsageService;
+
+    use function CraftCms\Cms\t;
+    use function CraftCms\Cms\template;
 @endphp
 
 @props([
@@ -30,9 +34,13 @@
 <craft-tabs placement="block-start" size="medium" selected-index="0">
     <craft-tab slot="tab">Used by</craft-tab>
     <div slot="panel">
-        {!! template('_craft6-usages/tabs/usages', [
-            'relatedElements' => $relatedElements,
-        ]) !!}
+        @if (empty($relatedElements) && UsageService::hasRevisionOrTrashedUsages($element))
+            <p>{{ t('Usages by revisions or trashed elements exist', category: '_craft6-usages') }}</p>
+        @else
+            {!! template('_craft6-usages/tabs/usages', [
+                'relatedElements' => $relatedElements,
+            ]) !!}
+        @endif
     </div>
 
     @if($element instanceof Asset && $element->kind === 'image')

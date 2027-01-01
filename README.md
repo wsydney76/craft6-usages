@@ -10,6 +10,13 @@ Warning: This plugin is highly experimental and is not yet ready for production 
 
 It may miss some usages with drafts, revisions, nested elements, and other edge cases. It is also not yet optimized for performance.
 
+## Asset index
+
+- Add the **Has Usages** column to see a read-only switch for each asset.
+- Add the **Has Usages** filter condition and turn it off to find assets with no incoming relations.
+
+Both check for any relation row pointing to the asset, including references from drafts, revisions, and disabled or trashed elements.
+
 ## Screenshots
 
 ![Entry usage](screenshots/usage.jpg)

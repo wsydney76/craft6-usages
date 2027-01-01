@@ -5,6 +5,7 @@ namespace wsydney76\usages\Services;
 use CraftCms\Cms\Asset\Elements\Asset;
 use CraftCms\Cms\Database\Table;
 use CraftCms\Cms\Element\Contracts\ElementInterface;
+use CraftCms\Cms\Element\Contracts\NestedElementInterface;
 use CraftCms\Cms\Entry\Elements\Entry;
 use CraftCms\Cms\Support\Facades\Elements;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,29 @@ class UsageService
         return $relatedElements
             ->map(static fn(ElementInterface $relatedElement): RelatedElementDTO => self::toDto($relatedElement))
             ->all();
+    }
+
+    public static function hasRevisionOrTrashedUsages(ElementInterface $element): bool
+    {
+        return DB::table(Table::RELATIONS . ' as relations')
+            ->join(Table::ELEMENTS . ' as source', 'source.id', '=', 'relations.sourceId')
+            ->where('relations.targetId', $element->id)
+            ->distinct()
+            ->get(['source.id', 'source.type', 'source.revisionId', 'source.dateDeleted'])
+            ->contains(static function (object $source): bool {
+                if ($source->revisionId !== null || $source->dateDeleted !== null) {
+                    return true;
+                }
+
+                if (!is_a($source->type, NestedElementInterface::class, true)) {
+                    return false;
+                }
+
+                $relatedElement = Elements::getElementById($source->id, elementType: $source->type, siteId: '*');
+                $rootOwner = $relatedElement?->getRootOwner();
+
+                return $rootOwner !== null && ($rootOwner->getIsRevision() || $rootOwner->dateDeleted !== null);
+            });
     }
 
     protected static function toDto(ElementInterface $element): RelatedElementDTO
